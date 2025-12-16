@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Savannah Restaurant - Kenyan Cuisine</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 50%, #FF6F00 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.2);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 { 
+            font-size: 3em; 
+            margin-bottom: 15px; 
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p { 
+            font-size: 1.3em; 
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .cart { 
+            background: rgba(255,255,255,0.95); 
+            padding: 25px; 
+            border-radius: 20px; 
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 2px solid rgba(46,125,50,0.3);
+        }
+        
+        .cart h3 { 
+            color: #2E7D32; 
+            margin-bottom: 15px; 
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cart-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .cart-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .cart-stat {
+            background: #E8F5E8;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        
+        .order-btn { 
+            background: linear-gradient(45deg, #FF6F00, #FF8F00);
+            color: white; 
+            border: none; 
+            padding: 15px 30px; 
+            border-radius: 25px; 
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,111,0,0.3);
+        }
+        
+        .order-btn:hover { 
+            background: linear-gradient(45deg, #FF8F00, #FF6F00);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,111,0,0.4);
+        }
+        
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); 
+            gap: 25px; 
+        }
+        
+        .menu-item { 
+            background: white; 
+            border-radius: 20px; 
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .menu-item:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            border-color: #4CAF50;
+        }
+        
+        .item-image { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover;
+            border-bottom: 4px solid #FF6F00;
+        }
+        
+        .item-content { padding: 25px; }
+        
+        .item-name { 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #2E7D32; 
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .description { 
+            color: #666; 
+            margin-bottom: 20px; 
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+        
+        .price-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .price { 
+            font-size: 1.4em; 
+            font-weight: bold; 
+            color: #FF6F00;
+            background: #FFF3E0;
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+        
+        .add-btn { 
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: white; 
+            border: none; 
+            padding: 12px 25px; 
+            border-radius: 25px; 
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+        }
+        
+        .add-btn:hover { 
+            background: linear-gradient(45deg, #66BB6A, #4CAF50);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+        }
+        
+        .loading { 
+            text-align: center; 
+            padding: 60px;
+            color: white;
+            font-size: 1.3em;
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .error { 
+            background: rgba(244,67,54,0.1);
+            border: 2px solid #F44336;
+            color: #C62828;
+        }
+        
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .success-message.show {
+            transform: translateX(0);
+        }
+        
+        .cart-items {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            margin: 5px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        
+        .cart-item-price {
+            color: #FF6F00;
+            font-size: 0.9em;
+        }
+        
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qty-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn:hover {
+            background: #45a049;
+        }
+        
+        .remove-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .remove-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .view-cart-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .view-cart-btn:hover {
+            background: #1976D2;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal h2 {
+            color: #2E7D32;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        
+        .btn-cancel {
+            background: #757575;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-cancel:hover {
+            background: #616161;
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-confirm:hover {
+            background: linear-gradient(45deg, #66BB6A, #4CAF50);
+        }
+        
+        @media (max-width: 768px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2em; }
+            .cart-details { flex-direction: column; align-items: stretch; }
+            .cart-info { justify-content: center; }
+        }
+        
+        .kenyan-flag { font-size: 1.2em; }
+        .food-emoji { font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tech Savannah Restaurant</h1>
+            <p>Authentic Kenyan Cuisine • WAUMINI PLAZA, ROOFTOP</p>
+        </div>
+
+        <div class="cart">
+            <div class="cart-details">
+                <div class="cart-info">
+                    <h3>Your Order</h3>
+                    <div class="cart-stat">
+                        <span id="cart-count">0</span> items
+                    </div>
+                    <div class="cart-stat">
+                        Total: KES <span id="cart-total">0.00</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="view-cart-btn" onclick="toggleCartView()" id="view-cart-btn" style="display:none;">
+                        View Cart
+                    </button>
+                    <button class="order-btn" onclick="placeOrder()" id="order-btn" style="display:none;">
+                        Place Order
+                    </button>
+                </div>
+            </div>
+            <div id="cart-items" class="cart-items" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div id="menu-container">
+            <div class="loading">
+Loading delicious Kenyan menu...
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <h2>Customer Details</h2>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name *</label>
+                    <input type="text" id="customerName" name="customerName" required placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number *</label>
+                    <input type="tel" id="customerPhone" name="customerPhone" required placeholder="+254712345678" pattern="\+254[0-9]{9}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerEmail">Email (Optional)</label>
+                    <input type="email" id="customerEmail" name="customerEmail" placeholder="your.email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="deliveryAddress">Delivery Address *</label>
+                    <textarea id="deliveryAddress" name="deliveryAddress" required rows="3" placeholder="Enter your complete delivery address including landmarks"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="specialInstructions">Special Instructions (Optional)</label>
+                    <textarea id="specialInstructions" name="specialInstructions" rows="2" placeholder="Any special requests or dietary requirements"></textarea>
+                </div>
+                
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeCustomerModal()">Cancel</button>
+                    <button type="submit" class="btn-confirm">Confirm Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let cart = [];
+        let menu = [];
+
+        // Use clear, labeled placeholders for all Kenyan dishes to ensure accuracy
+        function createFoodPlaceholder(foodName, description = '') {
+            const text = description ? `${foodName}+${description}` : foodName;
+            return `https://via.placeholder.com/500x350/2E7D32/FFFFFF?text=${text.replace(/\s+/g, '+')}`;
+        }
+        
+        // Kenyan food descriptions for accurate placeholders
+        const kenyanFoodDescriptions = {
+            'Nyama Choma': 'Grilled Meat',
+            'Ugali': 'Cornmeal Staple',
+            'Irio': 'Mashed Peas & Potatoes',
+            'Samosa': 'Fried Pastries',
+            'Mandazi': 'Sweet Fried Bread',
+            'Chamachanga': 'Fresh Fruit Juice',
+            'Githeri': 'Beans & Corn Mix',
+            'Chapati': 'Flatbread',
+            'Sukuma Wiki': 'Collard Greens',
+            'Pilau': 'Spiced Rice',
+            'Mukimo': 'Mashed Potatoes & Greens',
+            'Bhajia': 'Potato Fritters',
+            'Kachumbari': 'Tomato Onion Salad',
+            'Matoke': 'Green Bananas',
+            'Tilapia': 'Grilled Fish',
+            'Mutura': 'Traditional Sausage',
+            'Chai': 'Kenyan Tea'
+        };
+
+        const foodEmojis = {
+            'Nyama Choma': '🥩',
+            'Ugali': '🌽',
+            'Irio': '🥔',
+            'Samosa': '🥟',
+            'Mandazi': '🍩',
+            'Chamachanga': '🧃',
+            'Githeri': '🌽',
+            'Chapati': '🫓',
+            'Sukuma Wiki': '🥬',
+            'Pilau': '🍚',
+            'Mukimo': '🥔',
+            'Bhajia': '🥔',
+            'Kachumbari': '🥗',
+            'Matoke': '🍌',
+            'Tilapia': '🐟',
+            'Mutura': '🌭',
+            'default': '🍽️'
+        };
+
+        async function loadMenu() {
+            try {
+                const response = await fetch(`${API_BASE}/menu`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const data = await response.json();
+                menu = data.data || data || [];
+                displayMenu();
+            } catch (error) {
+                document.getElementById('menu-container').innerHTML = 
+                    '<div class="loading error">❌ Failed to load menu. Make sure backend is running at http://localhost:8080</div>';
+                console.error('Error loading menu:', error);
+            }
+        }
+
+        // AI-generated and curated food images for Kenyan dishes
+        const foodImages = {
+            'Nyama Choma': 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&h=350&fit=crop&q=80',
+            'Ugali': 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500&h=350&fit=crop&q=80',
+            'Irio': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&h=350&fit=crop&q=80',
+            'Samosa': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&h=350&fit=crop&q=80',
+            'Mandazi': 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&h=350&fit=crop&q=80',
+            'Chamachanga': 'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=500&h=350&fit=crop&q=80',
+            'Githeri': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&h=350&fit=crop&q=80',
+            'Chapati': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=500&h=350&fit=crop&q=80',
+            'Sukuma Wiki': 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=500&h=350&fit=crop&q=80',
+            'Pilau': 'https://images.unsplash.com/photo-1563379091339-03246963d51a?w=500&h=350&fit=crop&q=80',
+            'Mukimo': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&h=350&fit=crop&q=80',
+            'Bhajia': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&h=350&fit=crop&q=80',
+            'Kachumbari': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&h=350&fit=crop&q=80',
+            'Matoke': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500&h=350&fit=crop&q=80',
+            'Tilapia': 'https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=500&h=350&fit=crop&q=80',
+            'Mutura': 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=500&h=350&fit=crop&q=80',
+            'Chai': 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=500&h=350&fit=crop&q=80',
+            'default': 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500&h=350&fit=crop&q=80'
+        };
+        
+        function getImageForItem(itemName) {
+            // Exact matches first
+            if (foodImages[itemName]) return foodImages[itemName];
+            
+            // Partial matches
+            for (const [key, url] of Object.entries(foodImages)) {
+                if (itemName.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(itemName.toLowerCase())) {
+                    return url;
+                }
+            }
+            
+            // Default fallback
+            return foodImages.default;
+        }
+
+        function getEmojiForItem(itemName) {
+            for (const [key, emoji] of Object.entries(foodEmojis)) {
+                if (itemName.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(itemName.toLowerCase())) {
+                    return emoji;
+                }
+            }
+            return foodEmojis.default;
+        }
+
+        function displayMenu() {
+            const container = document.getElementById('menu-container');
+            if (menu.length === 0) {
+                container.innerHTML = '<div class="loading">No menu items found</div>';
+                return;
+            }
+
+            container.innerHTML = `<div class="menu-grid">${menu.map(item => `
+                <div class="menu-item">
+                    <img src="${getImageForItem(item.itemName)}" alt="${item.itemName}" class="item-image" loading="lazy">
+                    <div class="item-content">
+                        <div class="item-name">
+                            ${item.itemName}
+                        </div>
+                        <div class="description">${item.description || 'Authentic Kenyan delicacy prepared with traditional spices and love'}</div>
+                        <div class="price-row">
+                            <div class="price">KES ${item.price}</div>
+                            <button class="add-btn" onclick="addToCart(${item.id})">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        function addToCart(itemId) {
+            const item = menu.find(m => m.id === itemId);
+            if (!item) return;
+
+            const existing = cart.find(c => c.id === itemId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({...item, quantity: 1});
+            }
+            
+            updateCartDisplay();
+            showSuccessMessage(`${item.itemName} added to cart!`);
+        }
+
+        function updateCartDisplay() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            document.getElementById('cart-count').textContent = count;
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+            document.getElementById('order-btn').style.display = count > 0 ? 'block' : 'none';
+            document.getElementById('view-cart-btn').style.display = count > 0 ? 'block' : 'none';
+            
+            displayCartItems();
+        }
+        
+        function displayCartItems() {
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666;">Your cart is empty</p>';
+                return;
+            }
+            
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.itemName}</div>
+                        <div class="cart-item-price">KES ${item.price} × ${item.quantity} = KES ${(item.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                    <div class="cart-controls">
+                        <button class="qty-btn" onclick="changeQuantity(${item.id}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function toggleCartView() {
+            const cartItems = document.getElementById('cart-items');
+            const isVisible = cartItems.style.display !== 'none';
+            cartItems.style.display = isVisible ? 'none' : 'block';
+            document.getElementById('view-cart-btn').textContent = isVisible ? 'View Cart' : 'Hide Cart';
+        }
+        
+        function changeQuantity(itemId, change) {
+            const item = cart.find(c => c.id === itemId);
+            if (!item) return;
+            
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                removeFromCart(itemId);
+            } else {
+                updateCartDisplay();
+            }
+        }
+        
+        function removeFromCart(itemId) {
+            cart = cart.filter(c => c.id !== itemId);
+            updateCartDisplay();
+            showSuccessMessage('Item removed from cart!');
+        }
+
+        function showSuccessMessage(message) {
+            const existing = document.querySelector('.success-message');
+            if (existing) existing.remove();
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'success-message';
+            msgDiv.textContent = message;
+            document.body.appendChild(msgDiv);
+            
+            setTimeout(() => msgDiv.classList.add('show'), 100);
+            setTimeout(() => {
+                msgDiv.classList.remove('show');
+                setTimeout(() => msgDiv.remove(), 300);
+            }, 3000);
+        }
+
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+            
+            // Show customer details modal
+            document.getElementById('customerModal').style.display = 'block';
+        }
+        
+        function closeCustomerModal() {
+            document.getElementById('customerModal').style.display = 'none';
+            document.getElementById('customerForm').reset();
+        }
+        
+        async function submitOrder(customerData) {
+            try {
+                const orderData = {
+                    customerName: customerData.customerName,
+                    customerPhone: customerData.customerPhone,
+                    deliveryAddress: customerData.deliveryAddress,
+                    customerEmail: customerData.customerEmail || '',
+                    specialInstructions: customerData.specialInstructions || ''
+                };
+
+                const response = await fetch(`${API_BASE}/order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const result = await response.json();
+                
+                closeCustomerModal();
+                showOrderStatus(result.data.id, 'PENDING');
+                
+                cart = [];
+                updateCartDisplay();
+            } catch (error) {
+                alert('Failed to place order. Please try again.');
+                console.error('Error placing order:', error);
+            }
+        }
+        
+        // Handle form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('customerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                const customerData = {
+                    customerName: formData.get('customerName'),
+                    customerPhone: formData.get('customerPhone'),
+                    customerEmail: formData.get('customerEmail'),
+                    deliveryAddress: formData.get('deliveryAddress'),
+                    specialInstructions: formData.get('specialInstructions')
+                };
+                
+                // Validate required fields
+                if (!customerData.customerName || !customerData.customerPhone || !customerData.deliveryAddress) {
+                    alert('Please fill in all required fields!');
+                    return;
+                }
+                
+                submitOrder(customerData);
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                const modal = document.getElementById('customerModal');
+                if (e.target === modal) {
+                    closeCustomerModal();
+                }
+            });
+        });
+
+        function showOrderStatus(orderId, status) {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            showSuccessMessage(`Order placed successfully!\nItems: ${cart.map(item => `${item.itemName} x${item.quantity}`).join(', ')}\nTotal: KES ${total.toFixed(2)}\nStatus: ${status}`);
+        }
+
+        // Load menu when page loads
+        loadMenu();
+    </script>
+</body>
+</html>
